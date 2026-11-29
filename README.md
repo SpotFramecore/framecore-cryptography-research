@@ -26,6 +26,19 @@ These measurements cover single-threaded opening of warm records with empty asso
 
 [Benchmark method and full results](opt2/README.md) · [Raw data, series 1](opt2/results/series-1/raw.csv) · [Raw data, series 2](opt2/results/series-2/raw.csv) · [Retained-result API](opt2/retained.h) · [Usage example](opt2/test_retained.c)
 
+### Comparison with AEGIS-256X4
+
+On one AMD EPYC 9V74 logical CPU, AEGIS-256X4 was faster than FCR-029 Generation 29, Revision 5, Optimization 2 in all four authenticated-opening comparisons.
+
+| Record size | AEGIS-256X4 throughput relative to FCR, buffer exchange | AEGIS-256X4 throughput relative to FCR, explicit copy |
+|---|---:|---:|
+| 4 MiB | 2.21× | 1.75× |
+| 16 MiB | 1.34× | 1.19× |
+
+Both implementations verified each record before releasing plaintext. The measurements used one thread, warm records and empty associated data.
+
+[Benchmark method, source code and raw measurements](benchmarks/aegis-open/README.md)
+
 ## Build and check Optimization 2
 
 Run all commands from the repository root. For the native correctness checks, use a 64-bit system with a C compiler, Python 3, `pkg-config` and OpenSSL 3 development headers. The fast Linux AVX-512 build also requires GCC with OpenMP support.
