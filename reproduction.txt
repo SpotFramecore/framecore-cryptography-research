@@ -1,0 +1,2 @@
+PASS opt5/test.so + rev5/simple.so seed=2904: KAT 22; spec5.py against both builds 395; fast against simple build 352; tampering and misuse 96; AEAD records equal to Rev4 Opt1 13 cases; records identical to spec5.py, open ok, tampering rejected, output untouched on rejection
+PASS 110 size/AAD pairs, 440 rejection checks, reused reader
