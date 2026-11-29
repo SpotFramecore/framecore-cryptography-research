@@ -41,3 +41,5 @@ MIT applies to the original code, data files and accompanying documentation incl
 The [updated preprint](paper/FCR029-paper.pdf) reports the matched results in Table 4. [Independent review requests](paper/independent-review.md) cover replication on a second CPU and review of the E16 and P assumptions.
 
 [Read the preprint on Zenodo](https://zenodo.org/records/24662170)
+
+[Research history — from early prototypes to FCR-029](HISTORY.md)
