@@ -4,3 +4,7 @@ __pycache__/
 /opt5/check
 /opt5/bench
 /benchmarks/matched-open/run-*/
+
+/opt2/local*/
+/opt2/run-*/
+/local-timings.csv
