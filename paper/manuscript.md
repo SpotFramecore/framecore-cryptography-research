@@ -7,7 +7,7 @@ date: "29 November 2026"
 
 # Abstract
 
-Authenticated decryption has two costs that are visible to a record consumer: processing the ciphertext and making the verified plaintext available in a usable buffer. This study compares two interfaces for the same experimental record format, FCR-029 Revision 5. One authenticates before writing to a caller-owned destination. The other decrypts into reusable private storage and exposes a borrowed view after verification. On an AMD EPYC 9V74, opening a warm 16 MiB record on one logical CPU took 1.427 ms with the reader, 1.692 ms with the original interface and 1.794 ms with OpenSSL 3.5.9 EVP AES-256-GCM. At 256 bytes the EVP control was faster than either FCR interface. A separate change to scheduling SHA-256 and record initialization improved sealing with 24–128 bytes of associated data. The measurements quantify the performance of complete API calls under a specified buffer-lifetime contract. They do not establish the cryptographic strength of the experimental permutations.
+We evaluate authenticated opening of large records in Framecore Cryptography Research (FCR), Generation 29, Revision 5, Optimization 1. An FCR reader authenticates plaintext in reusable private storage before returning a borrowed view. We compare it with an OpenSSL 3.5.9 EVP AES-256-GCM reader on one AMD EPYC 9V74 logical CPU. With warm records and empty associated data, FCR throughput was 1.29 times AES-GCM throughput at both 4 and 16 MiB. When both readers copied verified plaintext into caller-owned storage within the timed operation, the ratios were 1.20 and 1.19, respectively. At 16 MiB the median times with copying were 2.172 ms for FCR and 2.585 ms for AES-GCM. In the original benchmark, EVP was faster at 256 bytes and for the two-worker 16 MiB median. A second host reported a missing AVX-512F feature before timing. The results characterize output ownership and performance on one measured processor. The security of the experimental E16 and P permutations remains open to independent review.
 
 # 1. Research question and comparison
 
@@ -83,17 +83,39 @@ Table 3. Sealing a 256-byte message with varying AAD, nanoseconds per record.
 
 At each measured AAD length from 24 to 128 bytes, Opt1 beat the original in all five processes. At 64 KiB of AAD the committing FCR operation took about 13.46 times as long as EVP. Overlapping one compression has limited leverage when processing the rest of A dominates.
 
+# Matched-output follow-up
+
+Both readers reused private storage and verified the tag before publishing plaintext. In copy mode both also copied the verified bytes into a preallocated caller buffer inside the timed loop. The follow-up used warm valid records, empty AAD and one logical CPU. For each size, each of five processes ran all four variants in rotating order, discarded one warm-up round and retained eight rounds of 128 MiB per variant. Each reported time is the median of the five process medians. Key setup, allocation and sealing were outside the timed loop.
+
+Table 4. Matched opening time per record on the measured host and replication status on the second host. Ratio is AES-GCM time divided by FCR time.
+
+| Host | MiB | Output | FCR ms | AES-GCM ms | Ratio |
+|---|---:|---|---:|---:|---:|
+| EPYC 9V74 | 4 | view | 0.320 | 0.412 | 1.289 |
+| EPYC 9V74 | 4 | copy | 0.429 | 0.513 | 1.196 |
+| EPYC 9V74 | 16 | view | 1.314 | 1.690 | 1.286 |
+| EPYC 9V74 | 16 | copy | 2.172 | 2.585 | 1.190 |
+| Laptop | — | Preflight only | — | — | — |
+
+FCR had a shorter process median in all five paired comparisons in each measured configuration. Copying reduced the 16 MiB throughput advantage from 28.6% to 19.0%. The laptop reported “Missing CPU feature: avx512f”. The runner stopped before compilation or timing. Dashes denote unavailable observations. The earlier strict-open observation concerns a different interface and is excluded from this table.
+
+To reproduce Table 4 on a compatible Linux host, run the following command from the repository root:
+
+`sh benchmarks/matched-open/run.sh`
+
+The runner prints the directory containing raw.csv, summary.csv and host.txt. The original follow-up observations are in benchmarks/matched-open/epyc-9v74/. Its README documents the required CPU features and timing procedure.
+
 # 6. Verification, limitations and conclusion
 
 The recorded validation run reports 22 known-answer vectors, 395 comparisons with the Python specification, 352 comparisons between optimized and simple builds, 96 tampering or misuse cases, and 13 Rev4 AEAD compatibility cases. The reader-specific ASan/UBSan harness exercised 110 combinations of message and AAD lengths and 440 rejected inputs. These tests check implementation behavior on selected inputs. They do not establish constant-time execution, process isolation or cryptanalytic security.
 
-The useful scope of this result is sequential consumption of authenticated views on the measured host. The ordinary EVP control and the FCR reader have different memory ownership and publication contracts. A matched EVP reader with identical buffer reuse, a forced-copy control, cold records and another microarchitecture would isolate the source and portability of the speedup. Five processes on a single host provide descriptive evidence; no confidence interval or population-wide claim is made. No throughput target follows for ARM or for hosts without the required instruction set.
+The matched series controls buffer reuse and the timing of the copy. It covers repeated opens of a warm record on one measured host. Cold records, other microarchitectures and independent replication remain open. The native strict-open path has a different implementation from the explicit reader-plus-copy path in Table 4.
 
 For large warm records on this EPYC host, the borrowed-view interface reduced the cost of authenticated opening relative to the preceding FCR API. For short bodies with long AAD and for the two-worker 16 MiB median, the EVP control retained an advantage. These boundaries and the supplied negative results define specific replication targets for subsequent work.
 
 # Artifact and disclosures
 
-The accompanying release is identified as fcr029-r5-opt1. Its opt5/runs directory contains the original measurements; opt5/summary.py reconstructs the aggregate tables. The repository includes source, executable specification, test vectors, commands and build requirements. The project is an experimental implementation. SPOTFRAMECORE is the sole human author and has developed Framecore Cryptography Research (FCR) since its first version. AI tools assisted with testing and preparation of this manuscript. This release does not report an independent security audit.
+The implementation is identified as fcr029-r5-opt1. The matched-output experiment accompanies this updated manuscript. Its opt5/runs directory contains the original measurements; opt5/summary.py reconstructs the aggregate tables. The repository includes source, executable specification, test vectors, commands and build requirements. The project is an experimental implementation. SPOTFRAMECORE is the sole human author and has developed Framecore Cryptography Research (FCR) since its first version. AI tools assisted with testing and preparation of this manuscript. This release does not report an independent security audit.
 
 # References
 

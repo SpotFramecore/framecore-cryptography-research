@@ -24,7 +24,7 @@ for elem in doc.element.body.iterchildren():
         if not content.strip():continue
         head=name in ('Title','Heading 1','Subtitle')
         size={'Title':21,'Heading 1':14,'Subtitle':12}.get(name,10)
-        style=ParagraphStyle(name,fontName='Head' if head else 'Body',fontSize=size,leading=size*1.43,spaceBefore=9 if head else 0,spaceAfter=6,keepWithNext=head or content.startswith(('Table 1.','Table 2.','Table 3.')))
+        style=ParagraphStyle(name,fontName='Head' if head else 'Body',fontSize=size,leading=size*1.43,spaceBefore=9 if head else 0,spaceAfter=6,keepWithNext=head or content.startswith(('Table 1.','Table 2.','Table 3.','Table 4.')))
         story.append(Paragraph(escape(content),style))
     elif isinstance(elem,CT_Tbl):
         rows=[[c.text for c in r.cells] for r in DocTable(elem,doc).rows]
