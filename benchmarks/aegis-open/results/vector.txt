@@ -1,0 +1,1 @@
+PASS upstream AEGIS-256X4 ciphertext and 128-bit tag
