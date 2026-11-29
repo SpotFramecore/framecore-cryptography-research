@@ -33,3 +33,7 @@ The Python reference and KAT are in rev5/. Its dependency modules are in rev4/ a
 ## License and citation
 
 MIT applies to the original code, data files and accompanying documentation including the manuscript. External dependencies retain their respective licenses. See LICENSE and CITATION.cff. The paper source and rebuild command are under paper/ (Pandoc, python-docx, ReportLab, DejaVu fonts).
+
+## Follow-up experiment
+
+[Matched authenticated opening at 4 and 16 MiB](benchmarks/matched-open/README.md) compares the FCR reader and OpenSSL AES-256-GCM with the same output lifetime, including an explicit copy for applications that retain plaintext. The follow-up includes its own raw data and runner.

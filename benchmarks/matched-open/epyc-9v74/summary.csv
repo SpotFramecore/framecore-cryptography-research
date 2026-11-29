@@ -1,0 +1,5 @@
+MiB,contract,FCR_ms,AES_GCM_ms,AES_time_over_FCR_time,FCR_paired_wins_out_of_5
+4,view,0.319597,0.412061,1.2893,5
+4,copy,0.428756,0.512773,1.1960,5
+16,view,1.313659,1.689659,1.2862,5
+16,copy,2.172254,2.584582,1.1898,5
