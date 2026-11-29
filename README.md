@@ -39,3 +39,5 @@ MIT applies to the original code, data files and accompanying documentation incl
 [Matched authenticated opening at 4 and 16 MiB](benchmarks/matched-open/README.md) compares the FCR reader and OpenSSL AES-256-GCM with the same output lifetime, including an explicit copy for applications that retain plaintext. The follow-up includes its own raw data and runner.
 
 The [updated preprint](paper/FCR029-paper.pdf) reports the matched results in Table 4. [Independent review requests](paper/independent-review.md) cover replication on a second CPU and review of the E16 and P assumptions.
+
+[Read the preprint on Zenodo](https://zenodo.org/records/24662170)
