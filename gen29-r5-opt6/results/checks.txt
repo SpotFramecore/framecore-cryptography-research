@@ -1,0 +1,5 @@
+Built aesni in /tmp/tmp.D2O6Yamkfb/old
+PASS 44 byte-exact format/vector pairs, real-salt opens, rejection and reader checks
+PASS 112 batch configurations; exact record reconstruction, opens and validation
+PASS 384 byte-exact boundary comparisons and opens, up to 65537 bytes
+PASS retained API, entropy failures, ASan/UBSan retained test

@@ -2,8 +2,10 @@
 
 Framecore Cryptography Research (FCR) is an experimental authenticated-encryption project developed by **SPOTFRAMECORE** since the first version.
 
-**Current software candidate: FCR-029 · Generation 29 · Revision 5 · Optimization 5.**  
+**Current research candidate: FCR-029 · Generation 29 · Revision 5 · Optimization 6 (RC1).**
 **Published preprint: FCR-029 · Generation 29 · Revision 5 · Optimization 1.**
+
+[Optimization 6 implementation, tests and benchmark results](gen29-r5-opt6/README.md)
 
 Optimization 5 accelerates the existing AES-NI backend and provides an optional API for sealing up to eight equal-length records together. [Build instructions, limitations and performance comparisons](gen29-r5-opt5/README.md).
 
