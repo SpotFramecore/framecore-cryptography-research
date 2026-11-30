@@ -8,6 +8,12 @@
 
 _Static_assert(sizeof(size_t) >= 8, "FCR Rev5 requires 64-bit size_t");
 
+#ifdef FCR_OS_SALT
+#include "../opt3/os_salt.h"
+#else
+static int fcr_os_salt(uint8_t out[32]) { return RAND_bytes(out,32)==1; }
+#endif
+
 typedef unsigned char byte;
 typedef struct { byte x[64]; } block;
 struct r5_key { block e[3][17], p[7]; SHA256_CTX prefix; };
@@ -238,7 +244,7 @@ static int seal_any(const r5_key *k,byte *out,size_t cap,const byte *in,size_t n
 {
     size_t overhead=commit?80:48;
     if(n>R5_LIMIT || !valid(k,out,cap,n+overhead,in,n,aad,an,nonce)) return 0;
-    if(salt) memcpy(out,salt,32); else if(RAND_bytes(out,32)!=1) return 0;
+    if(salt) memcpy(out,salt,32); else if(!fcr_os_salt(out)) return 0;
     block d[3]; derive(k,nonce,out,d);
     body(k,out+32,in,n,d,0);
     trailer(k,out+32+n,&d[2],nonce,aad,an,out+32,n,commit);

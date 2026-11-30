@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite the tagged research software and the accompanying manuscript."
-title: "Framecore Cryptography Research (FCR-029): Generation 29, Revision 5, Optimization 2"
+title: "Framecore Cryptography Research (FCR-029): Generation 29, Revision 5, Optimization 3"
 type: software
-version: "fcr029-r5-opt2"
+version: "fcr029-r5-opt3"
 authors:
   - name: "SPOTFRAMECORE"
 license: MIT

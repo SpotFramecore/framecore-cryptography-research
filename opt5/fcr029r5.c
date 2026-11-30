@@ -815,6 +815,10 @@ static void commitment(const r5_key *c, uint8_t out[32], const uint8_t *nonce, c
     zero(&s, sizeof s);
 }
 
+#ifdef FCR_OS_SALT
+#include "../opt3/os_salt.h"
+#define new_salt fcr_os_salt
+#else
 /* ---------- salts ----------
  * A salt has to be different for every record; it is public and need not be unpredictable. Each thread keeps
  * a 64 KiB pool: a fresh 32-byte seed from RAND_bytes is expanded with AES-256-CTR (OpenSSL), the seed is
@@ -885,6 +889,8 @@ INLINE int new_salt(uint8_t out[32])
     memcpy(pool, &left, 4);
     return 1;
 }
+#endif
+
 
 /* ---------- public interface ---------- */
 static int overlap(const void *a, size_t an, const void *b, size_t bn)
