@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.so
+/opt5/check
+/opt5/bench
+/benchmarks/matched-open/run-*/
+
+/opt2/local*/
+/opt2/run-*/
+/local-timings.csv
+
+/opt3/local*/
+/opt3/run-*/
+
+/gen29-r5-opt4/local*/
+/gen29-r5-opt4/run-*/
+/benchmarks/aegis-open/run-*/

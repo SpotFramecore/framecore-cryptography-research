@@ -191,6 +191,25 @@ static void store64(byte *b,uint64_t n)
 {
     for(int i=0;i<8;i++) b[i]=(byte)(n>>(8*i));
 }
+#ifdef FCR_PCLMUL
+static field multiply(field a,field b)
+{
+    __m128i x, h;
+    memcpy(&x,&a,sizeof x);
+    memcpy(&h,&b,sizeof h);
+    __m128i low = _mm_clmulepi64_si128(x,h,0x00);
+    __m128i high = _mm_clmulepi64_si128(x,h,0x11);
+    __m128i mid = _mm_xor_si128(_mm_clmulepi64_si128(x,h,0x01),
+                                _mm_clmulepi64_si128(x,h,0x10));
+    const __m128i c = _mm_set_epi64x(0,(long long)UINT64_C(0xc200000000000000));
+    __m128i fold = _mm_clmulepi64_si128(low,c,0);
+    __m128i v = _mm_xor_si128(low,_mm_shuffle_epi32(_mm_xor_si128(mid,fold),0x4e));
+    __m128i result = _mm_xor_si128(high,_mm_xor_si128(v,_mm_clmulepi64_si128(v,c,1)));
+    field out;
+    memcpy(&out,&result,sizeof out);
+    return out;
+}
+#else
 static field multiply(field a,field b)
 {
     field z={0,0};
@@ -203,6 +222,7 @@ static field multiply(field a,field b)
     }
     return z;
 }
+#endif
 static field absorb(field y,field h,const byte *p,size_t n)
 {
     while(n){
@@ -214,8 +234,11 @@ static field absorb(field y,field h,const byte *p,size_t n)
 }
 static void trailer(const r5_key *k,byte *tag,const block *z,const byte *nonce,const byte *aad,size_t an,const byte *c,size_t n,int commit)
 {
-    field h={load64(z->x),load64(z->x+8)}, inv={1,UINT64_C(0x9204000000000000)}, y={0,0};
+    field h={load64(z->x),load64(z->x+8)}, y={0,0};
+#ifndef FCR_PCLMUL
+    field inv={1,UINT64_C(0x9204000000000000)};
     h=multiply(h,inv);
+#endif
     y=absorb(y,h,aad,an); y=absorb(y,h,c,n);
     y.lo^=(uint64_t)an*8; y.hi^=(uint64_t)n*8;
     y=multiply(y,h);

@@ -33,7 +33,12 @@ mkdir -p "$out"
 if [ "$os" = Darwin ] && command -v brew >/dev/null; then
     export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 fi
-if [ "${FCR_BUILD_OPT:-2}" = 3 ]; then flags="$flags -DFCR_OS_SALT"; fi
+case ${FCR_BUILD_OPT:-2} in
+    3|4) flags="$flags -DFCR_OS_SALT";;
+esac
+if [ "${FCR_BUILD_OPT:-2}" = 4 ] && [ "$backend" = aesni ] && has pclmulqdq; then
+    flags="$flags -DFCR_PCLMUL -mpclmul"
+fi
 ssl=$(pkg-config --cflags --libs libcrypto)
 shared=-shared
 if [ "$os" = Darwin ]; then shared=-dynamiclib; fi

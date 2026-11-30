@@ -1,0 +1,35 @@
+diff --git a/opt5/fcr029r5.c b/opt5/fcr029r5.c
+index 0feffcc..d6e789e 100644
+--- a/opt5/fcr029r5.c
++++ b/opt5/fcr029r5.c
+@@ -576,6 +576,30 @@ static void open_groups(const r5_key *c, Masks *m, Poly *p, uint8_t *out, const
+     const Q *keyx = p->kx;
+ #endif
+     V y = p->y;
++#ifdef FCR_WIDE_OPEN
++    if (groups >= 64) {
++        Q wide[32];
++        wide_keys(wide, p);
++        while (groups >= 4) {
++            Q lo = _mm512_setzero_si512(), hi = lo, mid = lo;
++            for (int stripe = 0; stripe < 4; stripe++) {
++                Q x[8], d[8];
++                EACH x[j] = _mm512_loadu_si512(in + 64*j);
++                Q first = stripe ? x[0] : X(x[0], _mm512_zextsi128_si512(y));
++                const Q *h = wide + stripe*8;
++                PV_ADD2(first,h[0],x[1],h[1]);
++                for (int j=2; j<8; j+=2) PV_ADD2(x[j],h[j],x[j+1],h[j+1]);
++                EACH { d[j]=X(m->base,m->g[j]); x[j]=X(x[j],d[j]); }
++                P_INVERSE_8(x,k);
++                EACH _mm512_storeu_si512(out+64*j,DECLAST(x[j],d[j]));
++                in+=512; out+=512;
++                if (more || groups>4 || stripe<3) masks_next(m);
++            }
++            y=PV_FINISH(); groups-=4;
++        }
++        zero(wide,sizeof wide);
++    }
++#endif
+     for (size_t g = 0; g < groups; g++, in += 512, out += 512) {
+         Q x[8], d[8];
+         EACH x[j] = _mm512_loadu_si512(in + 64 * j);
