@@ -1,136 +1,50 @@
-# FCR — Framecore Cryptography Research
+# FCR Generation 29 · Revision 5 · Optimization 2
 
-Framecore Cryptography Research (FCR) is an experimental authenticated-encryption project developed by **SPOTFRAMECORE** since the first version.
+SPOTFRAMECORE's experimental research software. The Opt1 paper and its measurements are historical artifacts. This note reports the new experiment. The record encoding, E16, P, tag length, salt length and key commitment are the same as in Revision 5. Opt2 provides native builds for more CPUs and an optional retained-plaintext API.
 
-**Current software candidate: FCR-029 · Generation 29 · Revision 5 · Optimization 4.**  
-**Published preprint: FCR-029 · Generation 29 · Revision 5 · Optimization 1.**
+## Correctness and portability
 
-Optimization 4 accelerates POLYVAL on x86-64 AES-NI systems with PCLMULQDQ. On one EPYC with this backend forced, 16 MiB committing seal and strict open were 7.63x and 6.88x faster than Opt3 on the same backend. The default AVX-512 path is measured separately against OpenSSL AES-256-GCM and AEGIS-256X4. [Build, methodology and raw data](gen29-r5-opt4/README.md).
-
-Optimization 3 draws each salt directly from the operating system, removing the process salt pool from the fast backend. Short seals cost more on the measured Linux host. Build and test with `sh opt3/check.sh`. [Scope, limitations and measurements](opt3/README.md).
-
-Optimization 2 keeps the Revision 5 wire format and adds a way for applications to retain authenticated plaintext without copying an entire record. It also adds native implementations for systems without the full AVX-512 feature set required by the original benchmark.
-
-[Opt2 report and results](opt2/README.md) · [Preprint on Zenodo](https://zenodo.org/records/24662170) · [Paper (PDF)](paper/FCR029-paper.pdf) · [Research history from the first prototypes](HISTORY.md)
-
-## What improved in Optimization 2?
-
-The Opt1 reader returns a borrowed view that expires on the next call to that reader. An application that needs to keep the plaintext can copy it into its own buffer. Opt2 adds `r5_open_retained`, which transfers the verified buffer to a result object. The application can keep that result while opening another record. If a replacement record fails authentication, the previous result remains available.
-
-On one AMD EPYC 9V74 logical CPU, two benchmark series measured the following median times per record. Each column covers the same two series. Both FCR and OpenSSL AES-256-GCM authenticated the record before making the plaintext available to the caller.
-
-| Record size | FCR retaining output by copy | FCR retaining output by buffer exchange | AES-256-GCM retaining output by buffer exchange |
-|---|---:|---:|---:|
-| 4 MiB | 0.424–0.439 ms | 0.320–0.333 ms | 0.412–0.424 ms |
-| 16 MiB | 2.323–2.360 ms | 1.328–1.349 ms | 1.654–1.661 ms |
-
-Buffer exchange reduced FCR opening time by **24–25% at 4 MiB** and **about 43% at 16 MiB** relative to the explicit-copy path. With both implementations using buffer exchange, FCR achieved **1.27–1.29× the throughput of AES-256-GCM at 4 MiB** and **1.23–1.25× at 16 MiB**.
-
-These measurements cover single-threaded opening of warm records with empty associated data, prepared keys and OpenSSL 3.5.9. Applications that require plaintext at a predetermined address still need to copy it. The Opt1 preprint also reports configurations in which AES-GCM was faster, including 256-byte records and the two-worker 16 MiB median.
-
-[Benchmark method and full results](opt2/README.md) · [Raw data, series 1](opt2/results/series-1/raw.csv) · [Raw data, series 2](opt2/results/series-2/raw.csv) · [Retained-result API](opt2/retained.h) · [Usage example](opt2/test_retained.c)
-
-### Comparison with AEGIS-256X4
-
-On one AMD EPYC 9V74 logical CPU, AEGIS-256X4 was faster than FCR-029 Generation 29, Revision 5, Optimization 2 in all four authenticated-opening comparisons.
-
-| Record size | AEGIS-256X4 throughput relative to FCR, buffer exchange | AEGIS-256X4 throughput relative to FCR, explicit copy |
-|---|---:|---:|
-| 4 MiB | 2.21× | 1.75× |
-| 16 MiB | 1.34× | 1.19× |
-
-Both implementations verified each record before releasing plaintext. The measurements used one thread, warm records and empty associated data.
-
-[Benchmark method, source code and raw measurements](benchmarks/aegis-open/README.md)
-
-## Build and check Optimization 2
-
-Run all commands from the repository root. For the native correctness checks, use a 64-bit system with a C compiler, Python 3, `pkg-config` and OpenSSL 3 development headers. The fast Linux AVX-512 build also requires GCC with OpenMP support.
+From the project root, on 64-bit Linux install a C compiler, Python 3, pkg-config and OpenSSL 3 development headers. GCC with OpenMP is needed for the accelerated AVX-512 build. On Apple Silicon install the Xcode command line tools and, with Homebrew, openssl@3 and pkg-config. Run:
 
 ```sh
-sh opt2/check.sh
-```
-
-The script prints the selected backend, builds it, checks the published records byte for byte and tests the retained-result API. On Linux x86-64 it selects AVX-512, AES-NI or scalar according to the available CPU features. All three builds passed on the Linux test host. The AES-NI and scalar paths were explicitly selected on that host for verification.
-
-On Apple Silicon, install the Xcode Command Line Tools and the Homebrew dependencies, then run:
-
-```sh
-brew install openssl@3 pkg-config
 sh opt2/check.sh
 sh opt2/sanitize.sh
-```
-
-The expected backend on Apple Silicon is `arm-aes`. Native macOS validation is pending. The earlier independent check on Apple M4 Max exercised the Opt1 Python reference.
-
-To collect local timings for native `seal` and strict `open` at 256 B, 4 KiB and 64 KiB:
-
-```sh
 python3 opt2/local_timing.py > local-timings.csv
 ```
 
-To reproduce the **4 and 16 MiB comparison with AES-256-GCM**, use a compatible AVX-512 Linux host:
+The runner prints its backend. On Linux x86-64 it selects the original fast implementation when the required features are reported, otherwise AES-NI when available, otherwise scalar. On Apple Silicon it selects arm-aes. For arithmetic-only rounds use `sh opt2/check.sh scalar opt2/local-scalar`; pass that directory to local_timing.py. The small benchmark records native seal and strict open at 256 B, 4 KiB and 64 KiB including Python call overhead. It is a local diagnostic, with no AES-GCM control. The optimized POLYVAL and one-pass large-message pipeline remain specific to the original fast backend. The portable implementation verifies the tag before writing plaintext. It draws salts from OpenSSL for each seal.
+
+On the Linux EPYC, scalar, AES-NI and AVX-512 each matched 22 published vectors in both formats and passed valid opens, modified-record rejection, and result-lifetime checks. The two fallback builds were forced on this processor. Both matched the AVX-512 implementation at another 156 key/message/AAD combinations each, up to 65,537-byte messages. Reproduce a differential check with:
 
 ```sh
-sh opt2/run.sh
+sh opt2/check.sh aesni opt2/local-aesni
+sh opt2/check.sh avx512 opt2/local-avx512
+python3 opt2/compare.py opt2/local-avx512/test.so opt2/local-aesni/test.so
 ```
 
-Each run writes to a new directory under `opt2/`. To recompute a published summary directly from its raw timings:
+The scalar retained-output regression passed ASan and UBSan on Linux with leak detection disabled due to the traced runner. The historical Opt1 check also passed, including 110 reader size/AAD pairs and 440 rejection checks. Native macOS compilation, sanitizer and execution are pending. The Mac report concerned Opt1.
 
-```sh
-python3 opt2/summary.py opt2/results/series-1/raw.csv
-```
+## Retaining a verified result
 
-## Published preprint and Optimization 1
+See [retained.h](retained.h) and the small [executable example](test_retained.c). Allocate one scratch reader and one result per simultaneously retained record. Call r5_open_retained with the address of the scratch handle. Read r5_result_data after success; it returns a pointer and optionally the length. Further calls using other result objects leave this result alive. A failed replacement preserves its previous value. Successful replacement or freeing the result ends its lifetime. No input may alias a previous view. Synchronization is the caller's responsibility. Resident storage includes a scratch allocation and one per live result, sized to their high-water marks.
 
-The public series opened with **FCR-029 · Generation 29 · Revision 5 · Optimization 1**. The preprint describes that version. Table 4 compares FCR and OpenSSL AES-256-GCM with matched output lifetimes, including an explicit copy when the caller retains plaintext. The buffer-exchange measurements introduced in Opt2 are documented separately in the Opt2 report.
+Opt2 exchanges reader handles after successful authentication. This supports applications that can consume library-owned allocations. Applications requiring output at a predetermined destination address still incur the copy. Opt1 users could implement reader rotation themselves.
 
-[Preprint on Zenodo](https://zenodo.org/records/24662170) · [PDF](paper/FCR029-paper.pdf) · [Manuscript source](paper/manuscript.md) · [Table 4 benchmark and runner](benchmarks/matched-open/README.md) · [Opt1 measurements](opt5/summary.csv)
+## Matched experiment
 
-### Reproduce the original Opt1 checks
+One Linux logical CPU, AMD EPYC 9V74, GCC 14.2, OpenSSL 3.5.9. Valid warm committing records, empty AAD, prepared keys, preallocated/reused storage after warm-up, one worker. Copy uses the Opt1 reader plus memcpy. Exchange uses the Opt2 retained API. AES-256-GCM gets the corresponding copy or exchange with authentication before publication. Every mode checks tamper rejection before timing. Each series uses five processes per size; each process retains eight rounds. Each result below is the median of five per-process medians in milliseconds per record. Series are repeat runs on one host.
 
-Use Linux x86-64 with the CPU features listed in `opt5/build.sh`, including the required AVX-512, VBMI, VAES, carry-less multiply and SHA instructions. The historical build used GCC 14.2 and OpenSSL 3.5.9. On Debian or Ubuntu, the build environment also needs libc development headers, `libssl-dev`, OpenMP, binutils, util-linux and Python 3.
+| Series | MiB | FCR copy | FCR exchange | EVP copy | EVP exchange | FCR/EVP exchange throughput* |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 4 | 0.439207 | 0.333246 | 0.526219 | 0.424459 | 1.274 |
+| 2 | 4 | 0.424305 | 0.319753 | 0.513385 | 0.412386 | 1.290 |
+| 1 | 16 | 2.360497 | 1.349361 | 2.769217 | 1.654373 | 1.226 |
+| 2 | 16 | 2.323127 | 1.327692 | 2.630798 | 1.660828 | 1.251 |
 
-```sh
-sh opt4/build.sh
-sh rev5/build.sh
-sh opt5/build.sh
-sh opt5/check.sh
-python3 opt5/summary.py | diff - opt5/summary.csv
-```
+*EVP exchange time divided by FCR exchange time, equivalently FCR throughput divided by EVP throughput. Across the two series exchange reduced FCR time by 24–25% at 4 MiB and approximately 43% at 16 MiB relative to copying retained output. Both engines benefit from the API contract. Broader CPU, concurrency, cold-data, long-AAD and seal performance comparisons remain open.
 
-Compare the check output with [reproduction.txt](reproduction.txt). To collect new Opt1 timings, use a fresh checkout: `opt5/run.sh` overwrites `opt5/runs` and `opt5/summary.csv`. Select two allowed logical CPUs on distinct physical cores and substitute their IDs for `2` and `3`:
+On compatible Linux run `sh opt2/run.sh` from the project root. Each execution writes a fresh opt2/run-* directory. [Series 1](results/series-1/raw.csv) and [series 2](results/series-2/raw.csv) preserve 640 retained timing rows in total; adjacent files identify the host and derived metrics. Recompute a table with `python3 opt2/summary.py opt2/results/series-1/raw.csv`.
 
-```sh
-taskset -pc $$
-lscpu -e=CPU,CORE,SOCKET
-sh opt5/run.sh 2 3
-```
+## Independent report and open security questions
 
-The original `t1` and `budget` series measure opening with empty associated data. In the `aad` series, the CSV byte count denotes the associated-data length; the message is always 256 bytes. Each configuration uses five processes and five retained timing rounds per process.
-
-## Wire format and security
-
-Revision 5 uses the experimental E16 and P permutations. Its ordinary authentication tag is 16 bytes. The committing format adds a separate 32-byte value that binds the key, external nonce and associated data. Reusing that context produces the same visible commitment.
-
-The independent Opt1 report found that reusing **both the external nonce and the salt under the same key** allowed fresh forgeries in both record formats. Opt2 preserves the Revision 5 format and this limitation. Production seal entry points generate the salt internally. Independent analysis of the complete E16 and P constructions remains open, and production suitability has not been established.
-
-[Wire format](rev5/SPEC.md) · [Security assumptions](rev5/SECURITY.md) · [Independent review requests](paper/independent-review.md)
-
-## Repository guide
-
-| Path | Contents |
-|---|---|
-| `opt2/` | Optimization 2 backends, retained-result API, tests, benchmark runner and raw measurements |
-| `opt5/` | Original Optimization 1 implementation, borrowed-view reader, tests and historical timings |
-| `rev5/` | Revision 5 specification, Python reference, known-answer vectors and security assumptions |
-| `opt4/`, `rev4/`, `fcr029/` | Earlier compatibility implementation and modules used by the reference |
-| `benchmarks/matched-open/` | Matched-output benchmark reported in Table 4 of the Opt1 preprint |
-| `paper/` | Preprint PDF, manuscript source, rebuild instructions and review requests |
-| [`HISTORY.md`](HISTORY.md) | Development history from the early prototypes to FCR-029 |
-
-## License and citation
-
-The [MIT License](LICENSE) applies to the original code, data files and accompanying documentation, including the manuscript. External dependencies retain their respective licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).
-
-To cite the software, use [CITATION.cff](CITATION.cff) and identify the release you tested. To cite the published Opt1 measurements, use the [preprint on Zenodo](https://zenodo.org/records/24662170). For the Opt2 buffer-exchange measurements, cite the Opt2 software release and its [experimental report](opt2/README.md).
+The supplied Opt1 report on Apple M4 Max reproduced the Python vectors and the historical timing aggregation. It reported 108 additional boundary round trips, rejection of 2,064 selected bit flips and 136 wrong-context changes. The report also describes accepted fresh forgeries in both formats when the same key, external nonce and salt were reused. Opt2 retains this misuse boundary. Correct operation requires fresh random salts; applications should use unique nonces under each key. Production entry points generate salts internally. Deterministic test-salt entry points are compiled only into test.so. Keep it out of applications. The visible commitment repeats for a repeated key/nonce/AAD context. The 32-byte commitment is separate from the 16-byte authentication tag. Independent analysis of full E16 and masked P, side-channel evaluation and testing on further native hosts remain open.

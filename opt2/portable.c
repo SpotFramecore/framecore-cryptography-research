@@ -22,7 +22,7 @@ static void add(block *x, const block *k)
 {
     for (int i=0;i<64;i++) x->x[i]^=k->x[i];
 }
-static byte xt(byte x) { return (byte)((x<<1)^((0-(x>>7))&27)); }
+static inline byte xt(byte x) { return (byte)((x<<1)^((0-(x>>7))&27)); }
 #if !defined(FCR_AESNI) && !defined(FCR_ARM_AES)
 static byte product(byte a, byte b)
 {
@@ -45,6 +45,9 @@ static byte sub(byte x,int back)
     return x^rot(x,1)^rot(x,2)^rot(x,3)^rot(x,4)^99;
 }
 #endif
+#ifdef FCR_SIMD_SKEW
+#include "../gen29-r5-opt5/skew.h"
+#else
 static void mix(byte v[4],int back)
 {
     if(back){
@@ -72,6 +75,7 @@ static void skew(block *x,int back)
     }
     *x=y;
 }
+#endif
 #if defined(FCR_AESNI)
 #include <wmmintrin.h>
 static void round64(block *x,const block *k,int last,int back)
@@ -149,11 +153,28 @@ static void double512(block *x)
     }
     x->x[0]^=(byte)(0-carry)&0x25; x->x[1]^=(byte)carry;
 }
+#ifdef FCR_FAST_MASK
+static uint64_t load64(const byte *b);
+static void store64(byte *b,uint64_t v);
+static void shift_mask_64(block *mask)
+{
+    uint64_t carry=load64(mask->x+56);
+    uint64_t first=load64(mask->x);
+    memmove(mask->x+8,mask->x,56);
+    /* Fold x^512 = x^8 + x^5 + x^2 + 1 into the two lowest words. */
+    store64(mask->x,carry^(carry<<2)^(carry<<5)^(carry<<8));
+    store64(mask->x+8,first^(carry>>62)^(carry>>59)^(carry>>56));
+}
+#endif
 static void body(const r5_key *k,byte *out,const byte *in,size_t n,const block d[3],int back)
 {
     static const block zero={{0}};
     block mask=d[0], increments[32];
+#ifdef FCR_FAST_MASK
+    if(n>=64) shift_mask_64(&mask);
+#else
     for(int i=0;i<64;i++) double512(&mask);
+#endif
     if(n>=128){
         block power=d[0],sum=zero;
         for(size_t i=0; i<32 && ((size_t)1<<i)<n/64;i++){
@@ -339,3 +360,7 @@ void r5_free(r5_key *k)
 {
     if(k){ OPENSSL_cleanse(k,sizeof *k); free(k); }
 }
+
+#ifdef FCR_BATCH
+#include "../gen29-r5-opt5/batch.inc"
+#endif

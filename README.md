@@ -2,8 +2,12 @@
 
 Framecore Cryptography Research (FCR) is an experimental authenticated-encryption project developed by **SPOTFRAMECORE** since the first version.
 
-**Current software candidate: FCR-029 · Generation 29 · Revision 5 · Optimization 3.**  
+**Current software candidate: FCR-029 · Generation 29 · Revision 5 · Optimization 5.**  
 **Published preprint: FCR-029 · Generation 29 · Revision 5 · Optimization 1.**
+
+Optimization 5 accelerates the existing AES-NI backend and provides an optional API for sealing up to eight equal-length records together. [Build instructions, limitations and performance comparisons](gen29-r5-opt5/README.md).
+
+Optimization 4 accelerates POLYVAL on x86-64 AES-NI systems with PCLMULQDQ. On one EPYC with this backend forced, 16 MiB committing seal and strict open were 7.63x and 6.88x faster than Opt3 on the same backend. The default AVX-512 path is measured separately against OpenSSL AES-256-GCM and AEGIS-256X4. [Build, methodology and raw data](gen29-r5-opt4/README.md).
 
 Optimization 3 draws each salt directly from the operating system, removing the process salt pool from the fast backend. Short seals cost more on the measured Linux host. Build and test with `sh opt3/check.sh`. [Scope, limitations and measurements](opt3/README.md).
 

@@ -1032,3 +1032,7 @@ void r5_free(r5_key *c)
     zero(c, sizeof *c);
     free(p);
 }
+
+#ifdef FCR_BATCH
+#include "../gen29-r5-opt5/batch.inc"
+#endif
