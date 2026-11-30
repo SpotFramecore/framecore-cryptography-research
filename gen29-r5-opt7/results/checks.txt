@@ -1,0 +1,11 @@
+PASS 44 byte-exact format/vector pairs, real-salt opens, rejection and reader checks
+PASS 384 byte-exact boundary comparisons and opens, up to 65537 bytes
+PASS 112 batch configurations; exact record reconstruction, opens and validation
+PASS aesni reader lifetime, partial and failed libc entropy reads, raw syscall denial
+PASS 44 byte-exact format/vector pairs, real-salt opens, rejection and reader checks
+PASS 384 byte-exact boundary comparisons and opens, up to 65537 bytes
+PASS 112 batch configurations; exact record reconstruction, opens and validation
+PASS vaes256 reader lifetime, partial and failed libc entropy reads, raw syscall denial
+PASS aesni retained test under ASan/UBSan
+PASS vaes256 retained test under ASan/UBSan
+PASS 32 large/boundary backend comparisons, both record formats, including 16 MiB + 1 and long AAD

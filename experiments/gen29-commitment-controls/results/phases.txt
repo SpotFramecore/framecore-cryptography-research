@@ -1,0 +1,4 @@
+E16 90.1
+32-byte tail 1.6
+POLYVAL trailer 23.2
+SHA-256 binding 59.7

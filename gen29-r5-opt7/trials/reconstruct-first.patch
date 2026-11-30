@@ -1,0 +1,38 @@
+--- a/gen29-r5-opt7/portable.c
++++ b/gen29-r5-opt7/portable.c
+@@ -49,9 +49,7 @@
+     return x^rot(x,1)^rot(x,2)^rot(x,3)^rot(x,4)^99;
+ }
+ #endif
+-#if defined(FCR_VAES256)
+-#include "skew256.h"
+-#elif defined(FCR_SIMD_SKEW)
++#ifdef FCR_SIMD_SKEW
+ #include "../gen29-r5-opt5/skew.h"
+ #else
+ static void mix(byte v[4],int back)
+@@ -154,24 +152,6 @@
+ #endif
+ static void derive(const r5_key *k,const byte *nonce,const byte *salt,size_t n,block d[3])
+ {
+-    if(n && (n<64 || n%64==0)){
+-        const int role=n<64?1:0;
+-        block a,b;
+-        memcpy(a.x,nonce,32); memcpy(a.x+32,salt,32); b=a;
+-        add(&a,&k->e[role][0]); add(&b,&k->e[2][0]);
+-        for(int start=1;start<=13;start+=4){
+-            for(int j=0;j<3;j++){
+-                round64(&a,&k->e[role][start+j],0,0);
+-                round64(&b,&k->e[2][start+j],0,0);
+-            }
+-            int cross=start<13;
+-            round64(&a,&k->e[role][start+3],cross,0);
+-            round64(&b,&k->e[2][start+3],cross,0);
+-            if(cross){skew(&a,0);skew(&b,0);}
+-        }
+-        d[role]=a; d[2]=b;
+-        return;
+-    }
+     /* Role 0 masks complete blocks, role 1 masks the tail, role 2 authenticates. */
+     int roles[3], count=0;
+     if(n>=64) roles[count++]=0;

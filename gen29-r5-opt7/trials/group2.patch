@@ -1,0 +1,32 @@
+--- a/gen29-r5-opt7/portable.c
++++ b/gen29-r5-opt7/portable.c
+@@ -249,7 +249,28 @@
+             add(&sum,&power); increments[i]=sum; used++; double512(&power);
+         }
+     }
+-    for(size_t j=1;n>=64;j++){
++    size_t j=1;
++    while(n>=128){
++        block x[2],masks[2];
++        for(int g=0;g<2;g++,j++){
++            masks[g]=mask;
++            memcpy(&x[g],in+64*g,64); add(&x[g],&mask);
++            if(n>=64*(size_t)(g+2)) add(&mask,&increments[__builtin_ctzll(j)]);
++        }
++        if(back){
++            for(int g=0;g<2;g++) inverse_half(&x[g],k->inverse_keys[0]);
++            for(int g=0;g<2;g++){ skew(&x[g],1); add(&x[g],&k->p[3]); }
++            for(int g=0;g<2;g++){ inverse_half(&x[g],k->inverse_keys[1]); add(&x[g],&masks[g]); }
++        } else {
++            for(int r=0;r<7;r++) for(int g=0;g<2;g++){
++                round64(&x[g],&k->p[r],r==3,0);
++                if(r==3) skew(&x[g],0);
++            }
++            for(int g=0;g<2;g++) round64(&x[g],&masks[g],1,0);
++        }
++        memcpy(out,x,128); in+=128; out+=128; n-=128;
++    }
++    for(;n>=64;j++){
+         block x; memcpy(x.x,in,64); add(&x,&mask);
+         if(back){
+             inverse_half(&x,k->inverse_keys[0]);

@@ -1,0 +1,8 @@
+72c5ae43be2a44e2c463422745391bef1070fa3e
+bf8f2dd6bff54b2293ee3afb934ce903932f1be5
+Linux 6.18.57 x86_64 GNU/Linux
+model name	: AMD EPYC 9V74 80-Core Processor
+glibc 2.41
+cc (Debian 14.2.0-19) 14.2.0
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+pid 2's current affinity list: 0-8

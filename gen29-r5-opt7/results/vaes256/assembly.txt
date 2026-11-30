@@ -1,0 +1,7 @@
+vaesenc 48
+2306:	c4 62 75 dc 9b e0 0c 	vaesenc ymm11,ymm1,YMMWORD PTR [rbx+0xce0]
+vaesdec 16
+26d0:	c4 e2 7d de 83 f0 0e 	vaesdec ymm0,ymm0,YMMWORD PTR [rbx+0xef0]
+vpclmul 16
+1536:	c4 c3 65 44 d2 10    	vpclmullqhqdq ymm2,ymm3,ymm10
+zmm 0

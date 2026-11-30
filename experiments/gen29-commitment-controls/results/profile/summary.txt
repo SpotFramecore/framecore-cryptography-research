@@ -1,0 +1,2 @@
+seal [('body.part.0', 315), ('absorb_bulk', 219), ('external/unassigned', 0)]
+open [('body.part.0', 430), ('absorb_bulk', 212), ('external/unassigned', 0)]

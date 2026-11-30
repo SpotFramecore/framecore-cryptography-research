@@ -1,0 +1,75 @@
+                 U CRYPTO_memcmp@OPENSSL_3.0.0
+                 U EVP_DigestFinalXOF@OPENSSL_3.0.0
+                 U EVP_DigestInit_ex@OPENSSL_3.0.0
+                 U EVP_DigestUpdate@OPENSSL_3.0.0
+                 U EVP_MD_CTX_free@OPENSSL_3.0.0
+                 U EVP_MD_CTX_new@OPENSSL_3.0.0
+                 U EVP_shake256@OPENSSL_3.0.0
+                 U OPENSSL_cleanse@OPENSSL_3.0.0
+                 U RAND_bytes@OPENSSL_3.0.0
+                 U SHA256_Final@OPENSSL_3.0.0
+                 U SHA256_Init@OPENSSL_3.0.0
+                 U SHA256_Update@OPENSSL_3.0.0
+                 U __errno_location@GLIBC_2.2.5
+                 w __gmon_start__
+                 U __isoc23_strtol@GLIBC_2.38
+                 U __libc_start_main@GLIBC_2.34
+                 U abort@GLIBC_2.2.5
+                 U calloc@GLIBC_2.2.5
+                 U free@GLIBC_2.2.5
+                 U getrandom@GLIBC_2.25
+                 U malloc@GLIBC_2.2.5
+                 U memcmp@GLIBC_2.2.5
+                 U memcpy@GLIBC_2.14
+                 U memmove@GLIBC_2.2.5
+                 U printf@GLIBC_2.2.5
+                 U setitimer@GLIBC_2.2.5
+                 U sigaction@GLIBC_2.2.5
+                 U sigemptyset@GLIBC_2.2.5
+0000000000400000 R __executable_start
+0000000000401000 T _init
+0000000000401200 0000000000000634 T main
+0000000000401840 0000000000000022 T _start
+0000000000401870 0000000000000001 T _dl_relocate_static_pie
+0000000000401880 t deregister_tm_clones
+00000000004018b0 t register_tm_clones
+00000000004018f0 t __do_global_dtors_aux
+0000000000401920 t frame_dummy
+0000000000401940 0000000000000050 t tick
+0000000000401990 0000000000000405 t absorb_bulk
+0000000000401da0 0000000000000211 t absorb
+0000000000401fc0 0000000000000381 t trailer
+0000000000402350 00000000000000c9 t kdf
+0000000000402420 0000000000000142 t valid.part.0
+0000000000402570 0000000000000a78 t body.part.0
+0000000000402ff0 000000000000073e t derive
+0000000000403730 00000000000004d1 T r5_seal
+0000000000403c10 0000000000000465 T r5_open
+0000000000404080 00000000000004c1 T r5_aead_seal
+0000000000404550 0000000000000465 T r5_aead_open
+00000000004049c0 0000000000000475 T r5_open_onepass
+0000000000404e40 0000000000000475 T r5_aead_open_onepass
+00000000004052c0 000000000000031e T r5_create
+00000000004055e0 0000000000000021 T r5_free
+0000000000405610 0000000000000703 T r5_seal_batch
+0000000000405d14 T _fini
+0000000000405d1d T etext
+0000000000406000 0000000000000004 R _IO_stdin_used
+0000000000406018 000000000000000e r label.0
+0000000000406128 r __GNU_EH_FRAME_HDR
+0000000000406670 r __FRAME_END__
+0000000000406674 0000000000000020 r __abi_tag
+0000000000407de8 d __frame_dummy_init_array_entry
+0000000000407df0 d __do_global_dtors_aux_fini_array_entry
+0000000000407df8 d _DYNAMIC
+0000000000407fe8 d _GLOBAL_OFFSET_TABLE_
+00000000004080d0 D __data_start
+00000000004080d0 W data_start
+00000000004080d8 D __dso_handle
+00000000004080e0 D __TMC_END__
+00000000004080e0 B __bss_start
+00000000004080e0 D _edata
+00000000004080e0 0000000000000001 b completed.0
+0000000000408100 0000000000000004 b unknown
+0000000000408120 0000000000008000 b pcs
+0000000000410120 B _end
