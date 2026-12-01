@@ -1,0 +1,8 @@
+    427c:	62 f2 75 48 dc c8    	vaesenc %zmm0,%zmm1,%zmm1
+    429b:	62 f2 7d 48 dc 43 33 	vaesenc 0xcc0(%rbx),%zmm0,%zmm0
+    42a2:	62 f2 7d 48 dc 43 34 	vaesenc 0xd00(%rbx),%zmm0,%zmm0
+    42a9:	62 f2 7d 48 dc 43 35 	vaesenc 0xd40(%rbx),%zmm0,%zmm0
+    42b6:	62 f2 7d 48 dc c1    	vaesenc %zmm1,%zmm0,%zmm0
+    42c2:	62 f2 7d 48 dc 43 37 	vaesenc 0xdc0(%rbx),%zmm0,%zmm0
+    42c9:	62 f2 7d 48 dc 43 38 	vaesenc 0xe00(%rbx),%zmm0,%zmm0
+    42d0:	62 f2 7d 48 dc 43 39 	vaesenc 0xe40(%rbx),%zmm0,%zmm0

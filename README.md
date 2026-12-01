@@ -7,6 +7,13 @@ Framecore Cryptography Research (FCR) is an experimental authenticated-encryptio
 
 Optimization 7 adds a Linux x86-64 VAES-256 backend and updates the AES-NI path. On one AMD EPYC 9V74, the VAES-256 backend delivered 1.90–1.96× Opt6 AES-NI throughput for 16 MiB seal and 2.08–2.13× for strict open. Short-record results depend on the comparison and output format.
 
+## Generation 29 · Revision 6 · SIV32 Packet 2
+
+Packet 2 adds an eight-record VAES-512 seal implementation compatible with the Packet 1 wire format. On one AMD EPYC 9V74 logical CPU, the batch took 82–86 ns per 32-byte record and 90–93 ns per 64-byte record with 16 bytes of associated data. OpenSSL AES-256-GCM took 104–119 ns and 109–111 ns respectively. AEGIS-256X4 was faster at every measured size. Independent cryptographic review remains open.
+
+[Method, raw observations and build instructions](experiments/gen29-rev6-siv32-packet2/README.md) · [Security scope](experiments/gen29-rev6-siv32-packet2/SECURITY.md)
+
+
 ## Generation 29 · Revision 6 · SIV32 Packet 1
 
 SIV32 Packet 1 is an experimental Revision 6 implementation for sealing eight ready records of equal length. Revision 5 Opt7 remains the main software candidate.

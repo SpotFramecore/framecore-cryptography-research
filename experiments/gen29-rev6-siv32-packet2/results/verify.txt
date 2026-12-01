@@ -1,0 +1,4 @@
+PASS 114744 byte-exact packet records, bounds, alias rejection and verified output preservation
+class 0 count 49967 mean_ns 1612.48
+class 1 count 50033 mean_ns 1617.38
+Welch t -0.150
