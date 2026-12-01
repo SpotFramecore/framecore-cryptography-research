@@ -1,0 +1,2 @@
+PASS 78 length/AAD cases, determinism, final-byte sensitivity, rejection and output preservation
+PASS RFC 8452 Appendix C.2 8-byte AES-256-GCM-SIV vector

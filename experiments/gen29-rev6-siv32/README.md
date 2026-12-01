@@ -1,0 +1,14 @@
+# FCR-029 · Generation 29 · Revision 6 · SIV32 private design experiment
+
+A separate incompatible experiment following the earlier private HMAC prototype. This is a timing and correctness fixture with static internal functions. No production API or security claim is proposed. Separate keys are derived from a 32-byte master using BLAKE3 derive-key mode and the two literal context strings in lab.c. The synthetic field is the full 32-byte keyed BLAKE3 digest of N[12] || little_endian_64(AAD length in bytes) || AAD || plaintext. The output is that digest followed by the transformed body. E16 derives the required mask roles using zero-padded nonce and digest. P and the partial-block XOR follow the Opt7 VAES-256 implementation. Open decrypts into private storage, recomputes the digest, checks it, copies valid plaintext into caller storage and cleanses the private plaintext. Seal requires the complete plaintext before encrypting. No random salt is generated per call. Repeated identical inputs produce identical wire records.
+
+This experiment removes the Rev5 polynomial tag and independent context field. A full keyed transcript digest is a different mechanism: there is no proof here of key commitment, integrity under nonce reuse, or confidentiality for the E16/P composition. Reuse tests, changed-input checks and negative tests establish observed behavior only. Out-of-band format identification, separate context per consumer, disjoint buffers as documented for Rev5 and input immutability are assumed. The implementation and tests are research-only.
+
+Build on the Opt7 VAES-256 Linux host from the repository root with OpenSSL 3.5.9, GCC and checked-out BLAKE3 C and libaegis sources:
+
+    git clone --branch 1.8.2 https://github.com/BLAKE3-team/BLAKE3.git ../BLAKE3
+    git clone https://github.com/jedisct1/libaegis.git ../libaegis
+    git -C ../libaegis checkout --detach bf8f2dd6bff54b2293ee3afb934ce903932f1be5
+    sh experiments/gen29-rev6-siv32/run.sh "$(cd ../BLAKE3 && pwd)" "$(cd ../libaegis && pwd)"
+
+The script validates the dependency revisions, upstream AEGIS vector, RFC 8452 AES-256-GCM-SIV vector and lab boundary tests, then reports ns per record. results includes the measured raw observations and summary. Hardware and methodology: single AMD EPYC 9V74 guest logical CPU, prepared keys, empty AAD, warm inputs, rotated engine order, five processes and three retained timing rounds per cell. All engines seal one record at a time. Open produces verified plaintext in caller-owned storage. EVP and libaegis decrypt to private buffers, copy on success and wipe the private result. The OpenSSL GCM-SIV figures refer only to this provider, configuration and harness; comparison to another optimized RFC 8452 implementation remains open. Production cryptographic assurance requires independent analysis.

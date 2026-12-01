@@ -1,0 +1,3 @@
+PASS upstream AEGIS-256X4 ciphertext and 128-bit tag
+PASS 78 length/AAD cases, determinism, final-byte sensitivity, rejection and output preservation
+PASS 114744 byte-exact packet records, bounds, alias rejection and verified output preservation
