@@ -1,0 +1,2 @@
+{"rounds": 8, "window_floor": 50, "solver_dual": 125.0, "support_incumbent": 125.0, "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)", "seconds": 40}
+{"rounds": 16, "window_floor": 100, "solver_dual": 250.00000000000028, "support_incumbent": 394.0, "solver_status": "Time limit reached. (HiGHS Status 13: Time limit reached)", "seconds": 40}

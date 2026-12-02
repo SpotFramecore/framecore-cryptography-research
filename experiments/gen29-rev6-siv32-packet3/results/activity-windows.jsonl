@@ -1,0 +1,1 @@
+{"rounds": 8, "window_floor": 50, "solver_dual": 125.0, "support_incumbent": 125.0, "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)", "seconds": 40}

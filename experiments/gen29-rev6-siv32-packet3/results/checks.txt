@@ -1,0 +1,4 @@
+PASS upstream AEGIS-256X4 ciphertext and 128-bit tag
+PASS 78 length/AAD cases, determinism, final-byte sensitivity, rejection and output preservation
+PASS 114744 reference records and batch opens, rotations, per-lane corruption, failure atomicity and scratch wiping
+PASS 114744 reference records and batch opens, rotations, per-lane corruption, failure atomicity and scratch wiping

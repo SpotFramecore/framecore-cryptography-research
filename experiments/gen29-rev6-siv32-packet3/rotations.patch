@@ -1,0 +1,30 @@
+--- hash8.c
++++ rotate.c
+@@ -20,23 +20,19 @@
+ INLINE __m256i set1(uint32_t x) { return _mm256_set1_epi32((int32_t)x); }
+ 
+ INLINE __m256i rot16(__m256i x) {
+-  return _mm256_shuffle_epi8(
+-      x, _mm256_set_epi8(13, 12, 15, 14, 9, 8, 11, 10, 5, 4, 7, 6, 1, 0, 3, 2,
+-                         13, 12, 15, 14, 9, 8, 11, 10, 5, 4, 7, 6, 1, 0, 3, 2));
++  return _mm256_ror_epi32(x, 16);
+ }
+ 
+ INLINE __m256i rot12(__m256i x) {
+-  return _mm256_or_si256(_mm256_srli_epi32(x, 12), _mm256_slli_epi32(x, 32 - 12));
++  return _mm256_ror_epi32(x, 12);
+ }
+ 
+ INLINE __m256i rot8(__m256i x) {
+-  return _mm256_shuffle_epi8(
+-      x, _mm256_set_epi8(12, 15, 14, 13, 8, 11, 10, 9, 4, 7, 6, 5, 0, 3, 2, 1,
+-                         12, 15, 14, 13, 8, 11, 10, 9, 4, 7, 6, 5, 0, 3, 2, 1));
++  return _mm256_ror_epi32(x, 8);
+ }
+ 
+ INLINE __m256i rot7(__m256i x) {
+-  return _mm256_or_si256(_mm256_srli_epi32(x, 7), _mm256_slli_epi32(x, 32 - 7));
++  return _mm256_ror_epi32(x, 7);
+ }
+ 
+ INLINE void round_fn(__m256i v[16], __m256i m[16], size_t r) {

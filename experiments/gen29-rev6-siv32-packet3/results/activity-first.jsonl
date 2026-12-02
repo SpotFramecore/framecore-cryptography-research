@@ -1,0 +1,2 @@
+{"rounds": 8, "window_floor": 50, "solver_dual": 83.0, "support_incumbent": 124.99999999999994, "solver_status": "Time limit reached. (HiGHS Status 13: Time limit reached)", "seconds": 15}
+{"rounds": 16, "window_floor": 100, "solver_dual": 100.00000000000006, "support_incumbent": 311.0, "solver_status": "Time limit reached. (HiGHS Status 13: Time limit reached)", "seconds": 15}
