@@ -9,9 +9,11 @@ Optimization 7 adds a Linux x86-64 VAES-256 backend and updates the AES-NI path.
 
 ## Generation 29 · Revision 6 · SIV32 Packet 3
 
-Packet 3 adds verified eight-record opening by buffer exchange and a faster BLAKE3 kernel for sealing and opening. On one AMD EPYC 9V74 core, 1500-byte records took 638–648 ns per record to open. The full seal-and-open cycle beat the tested OpenSSL AES-256-GCM reader at 32 and 64 bytes in both series. AEGIS-256X4 remained faster at all tested sizes.
+Packet 3 adds verified eight-record opening by buffer exchange and a faster BLAKE3 kernel for sealing and opening. On one AMD EPYC 9V74 core, 1500-byte records took 638–648 ns per record to open. With eight records ready, FCR completed sealing and verified opening in less time per record than the tested OpenSSL AES-256-GCM implementation at 32 and 64 bytes in both series. The OpenSSL benchmark processed each record individually. AEGIS-256X4 had the lowest seal-and-open time at every tested record size.
 
 [Build, method and results](experiments/gen29-rev6-siv32-packet3/README.md) · [Full-round activity model](experiments/gen29-rev6-siv32-packet3/MODEL.md)
+
+**Tried FCR?** I’d like to hear which version you tested, which CPU you used, and what you found. A few lines in a [GitHub issue](https://github.com/SpotFramecore/framecore-cryptography-research/issues) or an email to [support@spotframecore.com](mailto:support@spotframecore.com) are enough. Results where another implementation was faster are welcome too.
 
 ## Generation 29 · Revision 6 · SIV32 Packet 2
 
