@@ -1,0 +1,4 @@
+Results directory /tmp/tmp.zbouLUvqZm
+PASS upstream AEGIS-256X4 ciphertext and 128-bit tag
+PASS 114744 reference records and batch opens, rotations, per-lane corruption, failure atomicity and scratch wiping
+PASS 114744 reference records and batch opens, rotations, per-lane corruption, failure atomicity and scratch wiping
